@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Live Score Piala Dunia 2026</title>
+    <style>
+      /* --- CSS3 STYLING (Tema Piala Dunia 2026) --- */
+      :root {
+        --primary-color: #0b4f3b; /* Hijau Tua khas turnamen */
+        --secondary-color: #d4af37; /* Emas Trofi */
+        --accent-color: #00a896; /* Biru Toska terang untuk live status */
+        --bg-color: #f0f4f1;
+        --card-bg: #ffffff;
+        --text-color: #2d3748;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        padding: 20px;
+      }
+
+      header {
+        background-color: var(--primary-color);
+        color: white;
+        text-align: center;
+        padding: 25px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 15px rgba(11, 79, 59, 0.2);
+        border-bottom: 5px solid var(--secondary-color);
+      }
+
+      header h1 {
+        font-size: 2.2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+      }
+
+      header p {
+        font-size: 1rem;
+        opacity: 0.9;
+        margin-top: 8px;
+        letter-spacing: 1px;
+      }
+
+      .container {
+        max-width: 800px;
+        margin: 0 auto;
+      }
+
+      /* Loading & Error State */
+      .status-message {
+        text-align: center;
+        font-size: 1.2rem;
+        padding: 30px;
+        color: #718096;
+      }
+
+      /* Match Card Grid */
+      .matches-grid {
+        display: grid;
+        gap: 20px;
+      }
+
+      /* Card Match Styling */
+      .match-card {
+        background-color: var(--card-bg);
+        border-radius: 12px;
+        padding: 25px 20px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        transition: all 0.2s ease-in-out;
+        border-left: 6px solid var(--primary-color);
+      }
+
+      .match-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+        border-left-color: var(--secondary-color);
+      }
+
+      /* Team Styling */
+      .team {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        font-weight: 600;
+        font-size: 1.15rem;
+        color: var(--text-color);
+      }
+
+      .team.home {
+        justify-self: end;
+      }
+      .team.away {
+        justify-self: start;
+      }
+
+      /* Score & Info Center */
+      .match-center {
+        text-align: center;
+        padding: 0 25px;
+      }
+
+      .score {
+        font-size: 2.2rem;
+        font-weight: 800;
+        letter-spacing: 4px;
+        color: var(--primary-color);
+        margin-bottom: 6px;
+      }
+
+      .match-status {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        background-color: #edf2f7;
+        padding: 4px 12px;
+        border-radius: 20px;
+        display: inline-block;
+        font-weight: bold;
+        color: #4a5568;
+      }
+
+      .match-status.live {
+        background-color: var(--accent-color);
+        color: white;
+        animation: pulse 1.5s infinite;
+      }
+
+      /* Animasi untuk status LIVE */
+      @keyframes pulse {
+        0% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.6;
+        }
+        100% {
+          opacity: 1;
+        }
+      }
+
+      /* Responsive Design */
+      @media (max-width: 600px) {
+        .match-card {
+          grid-template-columns: 1fr;
+          gap: 15px;
+          border-left: none;
+          border-top: 5px solid var(--primary-color);
+        }
+        .match-card:hover {
+          border-top-color: var(--secondary-color);
+        }
+        .team.home,
+        .team.away {
+          justify-self: center;
+        }
+        .score {
+          font-size: 1.8rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>⚽ World Cup 2026</h1>
+        <p>Skor Pertandingan Fase Grup</p>
+      </header>
+
+      <main id="matches-container">
+        <div class="status-message">
+          Mengambil data skor terbaru Piala Dunia...
+        </div>
+      </main>
+    </div>
+
+    <script>
+      // 1. Data Hasil Pertandingan dalam format JSON (Array of Objects)
+      const matchDataJSON = [
+        {
+          id: 1,
+          homeTeam: "Portugal",
+          awayTeam: "Uzbekistan",
+          homeScore: 5,
+          awayScore: 0,
+          status: "FT", // Finished Tournament / Selesai
+          isLive: false
+        },
+        {
+          id: 2,
+          homeTeam: "Inggris",
+          awayTeam: "Ghana",
+          homeScore: 0,
+          awayScore: 0,
+          status: "88'", // Sedang Berjalan (Menit ke-72)
+          isLive: true
+        },
+        {
+          id: 3,
+          homeTeam: "Panama",
+          awayTeam: "Kroasia",
+          homeScore: 0,
+          awayScore: 1,
+          status: "22:00", // Akan Datang (Jam Pertandingan)
+          isLive: false
+        },
+        {
+          id: 4,
+          homeTeam: "Norwegia",
+          awayTeam: "Senegal",
+          homeScore: 3,
+          awayScore: 2,
+          status: "FT",
+          isLive: false
+        }
+      ];
+
+      // 2. Fungsi Asinkron untuk Mensimulasikan Pengambilan Data & Rendering DOM
+      async function fetchAndRenderScores() {
+        const container = document.getElementById('matches-container');
+
+        try {
+          // Menstimulasi delay jaringan secara asinkron selama 1.5 detik
+          await new Promise(resolve => setTimeout(resolve, 1500));
+
+          // Mengubah kontainer awal menjadi grid untuk membungkus card list
+          container.innerHTML = '<div class="matches-grid" id="grid-container"></div>';
+          const gridContainer = document.getElementById('grid-container');
+
+          // Looping data JSON dan membuat struktur HTML dinamis
+          matchDataJSON.forEach(match => {
+            // Cek kondisi penulisan score jika laga belum dimulai
+            const scoreDisplay = match.status.includes(':') ? "vs" : `${match.homeScore} - ${match.awayScore}`;
+            // Tambahkan kelas .live jika status pertandingan bernilai true
+            const statusClass = match.isLive ? "match-status live" : "match-status";
+
+            const cardHTML = `
+              <div class="match-card">
+                <div class="team home">
+                  <span>${match.homeTeam}</span>
+                </div>
+                <div class="match-center">
+                  <div class="score">${scoreDisplay}</div>
+                  <span class="${statusClass}">${match.status}</span>
+                </div>
+                <div class="team away">
+                  <span>${match.awayTeam}</span>
+                </div>
+              </div>
+            `;
+            gridContainer.innerHTML += cardHTML;
+          });
+
+        } catch (error) {
+          container.innerHTML = `<div class="status-message" style="color: red;">Gagal memuat data live score.</div>`;
+        }
+      }
+
+      // Jalankan fungsi asinkron saat halaman selesai dimuat
+      window.addEventListener('DOMContentLoaded', fetchAndRenderScores);
+    </script>
+  </body>
+</html>
